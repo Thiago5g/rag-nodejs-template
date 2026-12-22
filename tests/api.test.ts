@@ -44,7 +44,7 @@ describe('with the sample documents', () => {
 
   it('POST /query returns only citations that exist, with usage and cost', async () => {
     generate.mockResolvedValueOnce({
-      text: 'It is limited [2][8].',
+      text: 'It is limited [2][99].',
       model: 'gpt-6-luna',
       inputTokens: 1000,
       cachedInputTokens: 0,
@@ -57,7 +57,7 @@ describe('with the sample documents', () => {
 
     expect(res.body.answer).toBe('It is limited [2].');
     expect(res.body.citations).toMatchObject([{ number: 2 }]);
-    expect(res.body.invalidCitations).toEqual([8]);
+    expect(res.body.invalidCitations).toEqual([99]);
     expect(res.body.usage).toMatchObject({ inputTokens: 1000, outputTokens: 100 });
     expect(res.body.usage.estimatedCostUsd).toBeCloseTo(0.00015, 10);
   });
