@@ -1,0 +1,26 @@
+{
+  "embeddingModel": "Xenova/bge-small-en-v1.5",
+  "questions": 20,
+  "documents": 9,
+  "chunks": 46,
+  "search": {
+    "text": {
+      "hit@8": 0.55,
+      "MRR@10": 0.527,
+      "MRR@10 paraphrase": 0.054,
+      "MRR@10 exact-term": 1
+    },
+    "vector": {
+      "hit@8": 0.95,
+      "MRR@10": 0.742,
+      "MRR@10 paraphrase": 0.551,
+      "MRR@10 exact-term": 0.933
+    },
+    "hybrid": {
+      "hit@8": 0.8,
+      "MRR@10": 0.585,
+      "MRR@10 paraphrase": 0.171,
+      "MRR@10 exact-term": 1
+    }
+  }
+}

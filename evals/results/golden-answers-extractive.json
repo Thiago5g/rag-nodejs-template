@@ -1,0 +1,267 @@
+{
+  "model": "extractive",
+  "embeddingModel": "Xenova/bge-small-en-v1.5",
+  "questions": 25,
+  "answers": {
+    "contains the expected fact": 0.45,
+    "cites the passage with the evidence": 0.5,
+    "has at least one citation": 1,
+    "refuses unanswerable questions": 0.4,
+    "invented citations (total)": 0,
+    "input tokens (mean)": 0,
+    "output tokens (mean)": 0,
+    "estimated cost, all questions (USD)": 0
+  },
+  "details": [
+    {
+      "id": "p01",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "They are sent to the billing contact and stay available in the dashboard for seven years. [4]\nAuthenticate a user and receive a JWT token. [7]"
+    },
+    {
+      "id": "p02",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "After 5 wrong attempts the account is locked for 15 minutes. [1]\nGET /users/me [2]"
+    },
+    {
+      "id": "p03",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "`PAY-4220`: The currency is not enabled for this account. [1]\n`PAY-4225`: The amount is below the minimum of 50 cents. [1]"
+    },
+    {
+      "id": "p04",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Create a new payment. [1]\nIf the problem started after a deployment, roll back before investigating. [3]"
+    },
+    {
+      "id": "p05",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "`PAY-4290`: Too many payment attempts for the same card in one hour. [4]"
+    },
+    {
+      "id": "p06",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "If Stripe is down, turn on the `queue_payments` flag so that payments wait instead of failing. [2]"
+    },
+    {
+      "id": "p07",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Get the authenticated user's profile. [1]\nResponse: `{ \"id\": 1, \"email\": \"user@example.com\", \"name\": \"John\", \"createdAt\": \"...\" }` [1]"
+    },
+    {
+      "id": "p08",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Get payment status by ID. [1]\n`payment.completed`: the money was captured. [2]"
+    },
+    {
+      "id": "p09",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Your endpoint must return a 2xx status within 10 seconds. [1]\nEvents may arrive more than once and out of order. [1]"
+    },
+    {
+      "id": "p10",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "| Data | Kept for | [1]\nThe database is backed up every 6 hours and copied to a second region. [2]"
+    },
+    {
+      "id": "k01",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "`PAY-4012`: The bank declined the charge. [1]"
+    },
+    {
+      "id": "k02",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "`PAY-5020`: Stripe did not respond within 20 seconds. [1]"
+    },
+    {
+      "id": "k03",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "`PAY-4225`: The amount is below the minimum of 50 cents. [1]"
+    },
+    {
+      "id": "k04",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "Each request carries an `X-Acme-Signature` header: an HMAC-SHA256 of the raw body, computed with your endpoint secret. [1]"
+    },
+    {
+      "id": "k05",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "If Stripe is down, turn on the `queue_payments` flag so that payments wait instead of failing. [1]"
+    },
+    {
+      "id": "k06",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "Keys starting with `ak_test_` only reach the sandbox. [1]"
+    },
+    {
+      "id": "k07",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "`dispute.opened`: a cardholder contested a charge. [1]"
+    },
+    {
+      "id": "k08",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "Check the `payment_latency_p95` dashboard. [1]\nThe normal value is below 800 ms. [1]"
+    },
+    {
+      "id": "k09",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "`JWT_SECRET`: Token signing key (min 32 characters) [1]"
+    },
+    {
+      "id": "k10",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "`X-RateLimit-Reset`: Unix timestamp when the limit resets [1]"
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Acme Pay is a fictional payments platform. [1]"
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Acme Pay is a fictional payments platform. [1]"
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Support never disables two-factor authentication by email. [2]\nWe support authenticator apps and hardware keys, but not SMS codes. [3]"
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "answered": false,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "u05",
+      "kind": "unanswerable",
+      "answered": false,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    }
+  ]
+}
