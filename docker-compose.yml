@@ -1,19 +1,67 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:1.0.0-pg17
     environment:
       POSTGRES_USER: rag
       POSTGRES_PASSWORD: rag_dev_password
       POSTGRES_DB: rag_pipeline
     ports:
-      - "5432:5432"
+      # Not 5432, which is often taken by a local PostgreSQL.
+      - '127.0.0.1:${POSTGRES_PORT:-55432}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rag -d rag_pipeline"]
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U rag -d rag_pipeline']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # These differ inside the Compose network, so they win over .env.
+      DATABASE_URL: postgresql://rag:rag_dev_password@postgres:5432/rag_pipeline
+      DOCS_ROOT: /app/sample-docs
+      MODEL_CACHE_DIR: /models
+      PORT: 3000
+    ports:
+      - '127.0.0.1:${API_PORT:-3000}:3000'
+    volumes:
+      - ./sample-docs:/app/sample-docs:ro
+      - models:/models
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
       interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 12
+
+  # Optional local language model, free and with no API key:
+  #   docker compose --profile llm up -d
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
+    profiles: [llm]
+    environment:
+      LLAMA_ARG_HF_REPO: Qwen/Qwen2.5-1.5B-Instruct-GGUF:Q4_K_M
+      LLAMA_ARG_CTX_SIZE: 4096
+      LLAMA_CACHE: /models
+    ports:
+      - '127.0.0.1:${LLM_PORT:-8081}:8080'
+    volumes:
+      - llm-models:/models
 
 volumes:
   pgdata:
+  models:
+  llm-models:
