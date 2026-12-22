@@ -13,7 +13,7 @@ import type { AnswerUsage } from '../src/rag-service.js';
 import { buildRuntime, type Runtime } from '../src/runtime.js';
 import type { SearchMode, SearchResult } from '../src/store/document-store.js';
 import { createTestDatabase } from '../tests/helpers/database.js';
-import { hitAt, mean, median, reciprocalRankAt, round } from './metrics.js';
+import { hitAt, mean, reciprocalRankAt, round } from './metrics.js';
 import { saveReport } from './report.js';
 
 interface Question {
@@ -145,7 +145,6 @@ async function evaluateAnswers({ rag }: Runtime): Promise<void> {
     'invented citations (total)': rows.reduce((n, r) => n + r.invalidCitations, 0),
     'input tokens (mean)': round(mean(rows.map((r) => r.usage.inputTokens)), 0),
     'output tokens (mean)': round(mean(rows.map((r) => r.usage.outputTokens)), 0),
-    'generation ms (median)': median(rows.map((r) => r.usage.latencyMs.generation)),
     'estimated cost, all questions (USD)': costs.includes(null)
       ? null
       : round(

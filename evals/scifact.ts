@@ -78,8 +78,8 @@ for (const [i, doc] of corpus.entries()) {
     chunks: [{ content: texts[i], chunkIndex: 0, metadata: {}, embedding: vectors[i] }],
   });
 }
-// Give the query planner statistics now, instead of whenever autovacuum runs.
-await db.exec('ANALYZE');
+// What autovacuum does some time after a bulk load: planner statistics and a compact text index.
+await db.exec('VACUUM ANALYZE');
 console.log(`${corpus.length} documents, ${queries.length} queries, ${embeddings.model}\n`);
 
 // ─── Search ──────────────────────────────────────────────
@@ -134,6 +134,7 @@ const variants: Record<string, Search> = {
 };
 
 const results: Record<string, Record<string, number>> = {};
+const latency: Record<string, string> = {};
 for (const [name, search] of Object.entries(variants)) {
   const scores = [];
   for (const [i, q] of queries.entries()) {
@@ -153,12 +154,14 @@ for (const [name, search] of Object.entries(variants)) {
     [`nDCG@${K}`]: round(mean(scores.map((s) => s.ndcg))),
     [`recall@${K}`]: round(mean(scores.map((s) => s.recall))),
     [`MRR@${K}`]: round(mean(scores.map((s) => s.rr))),
-    'search ms (median)': round(median(scores.map((s) => s.ms)), 1),
   };
+  latency[name] = `${round(median(scores.map((s) => s.ms)), 1)} ms`;
 }
 await db.close();
 
 console.table(results);
+// Printed but not saved: it depends on the machine.
+console.log('Median search latency:', latency);
 saveReport('scifact-search', {
   dataset: DATASET,
   embeddingModel: embeddings.model,
