@@ -37,6 +37,13 @@ describe('ExtractiveGenerator', () => {
     expect(text).toBe('Access tokens expire after 24 hours. [2]');
   });
 
+  it('leaves out sentences that match less than the best one', async () => {
+    const { text } = await new ExtractiveGenerator().generate('What is PAY-2?', [
+      { number: 1, source: 'c.md', content: '- PAY-1: expired card.\n- PAY-2: declined card.' },
+    ]);
+    expect(text).toBe('PAY-2: declined card. [1]');
+  });
+
   it('admits when nothing matches', async () => {
     const { text } = await new ExtractiveGenerator().generate('Who is the CEO?', passages);
     expect(text).toBe(NO_ANSWER);

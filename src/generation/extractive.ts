@@ -18,7 +18,7 @@ export class ExtractiveGenerator implements AnswerGenerator {
   async generate(question: string, passages: Passage[]): Promise<GeneratedText> {
     const terms = new Set(tokenize(question));
 
-    const best = passages
+    const ranked = passages
       .flatMap((passage) =>
         splitSentences(passage.content).map((sentence) => {
           const words = new Set(tokenize(sentence));
@@ -28,8 +28,8 @@ export class ExtractiveGenerator implements AnswerGenerator {
       )
       .filter((candidate) => candidate.matches > 0)
       // The sort is stable, so ties keep the retrieval order.
-      .sort((a, b) => b.matches - a.matches)
-      .slice(0, MAX_SENTENCES);
+      .sort((a, b) => b.matches - a.matches);
+    const best = ranked.filter((r) => r.matches === ranked[0].matches).slice(0, MAX_SENTENCES);
 
     return {
       text: best.map((b) => `${b.sentence} [${b.number}]`).join('\n') || NO_ANSWER,
