@@ -1,32 +1,53 @@
 import type { EmbeddingProvider } from '../embeddings/provider.js';
-import type { VectorStore, SearchResult, SearchOptions } from '../store/vector-store.js';
+import type {
+  DocumentStore,
+  MetadataFilter,
+  SearchMode,
+  SearchResult,
+} from '../store/document-store.js';
 
-export interface RetrievalResult {
-  chunks: SearchResult[];
-  query: string;
+export interface RetrieveOptions {
+  topK?: number;
+  mode?: SearchMode;
+  filter?: MetadataFilter;
 }
 
-/**
- * Retriever: embeds a query and searches the vector store.
- */
+export interface RetrievalResult {
+  mode: SearchMode;
+  results: SearchResult[];
+  usage: { embeddingTokens: number; embeddingMs: number; searchMs: number };
+}
+
 export class Retriever {
   constructor(
     private embeddings: EmbeddingProvider,
-    private store: VectorStore,
-    private defaultTopK: number = 4,
+    private store: DocumentStore,
+    private defaults: { topK: number; mode: SearchMode },
   ) {}
 
-  /**
-   * Retrieve the most relevant chunks for a query.
-   */
-  async retrieve(query: string, options?: SearchOptions): Promise<RetrievalResult> {
-    const queryEmbedding = await this.embeddings.embedSingle(query);
+  async retrieve(query: string, options: RetrieveOptions = {}): Promise<RetrievalResult> {
+    const mode = options.mode ?? this.defaults.mode;
 
-    const chunks = await this.store.search(queryEmbedding, {
-      topK: options?.topK ?? this.defaultTopK,
-      metadataFilter: options?.metadataFilter,
+    const startedAt = performance.now();
+    const embedded = mode === 'text' ? undefined : await this.embeddings.embedQuery(query);
+    const embeddedAt = performance.now();
+
+    const results = await this.store.search({
+      mode,
+      text: query,
+      embedding: embedded?.vector,
+      topK: options.topK ?? this.defaults.topK,
+      filter: options.filter,
     });
 
-    return { chunks, query };
+    return {
+      mode,
+      results,
+      usage: {
+        embeddingTokens: embedded?.tokens ?? 0,
+        embeddingMs: Math.round(embeddedAt - startedAt),
+        searchMs: Math.round(performance.now() - embeddedAt),
+      },
+    };
   }
 }
