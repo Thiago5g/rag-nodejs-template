@@ -1,0 +1,174 @@
+{
+  "description": "Questions about sample-docs/. A retrieved passage is relevant when it comes from `source` and contains `evidence`. `expected` lists strings that a correct answer must contain (any one of the alternatives inside each inner list).",
+  "questions": [
+    {
+      "id": "p01",
+      "kind": "paraphrase",
+      "question": "How long do I stay logged in before I have to authenticate again?",
+      "source": "sample-docs/api-reference.md",
+      "evidence": "expire after 24 hours",
+      "expected": [["24 hours", "24-hour"]]
+    },
+    {
+      "id": "p02",
+      "kind": "paraphrase",
+      "question": "My phone was stolen and now I can't get into my account. What are my options?",
+      "source": "sample-docs/security.md",
+      "evidence": "recovery codes",
+      "expected": [["recovery code"]]
+    },
+    {
+      "id": "p03",
+      "kind": "paraphrase",
+      "question": "What happens if we forget to pay what we owe you?",
+      "source": "sample-docs/billing.md",
+      "evidence": "read-only",
+      "expected": [["read-only", "read only"]]
+    },
+    {
+      "id": "p04",
+      "kind": "paraphrase",
+      "question": "A new release broke production. How do I go back?",
+      "source": "sample-docs/deployment.md",
+      "evidence": "rollout undo",
+      "expected": [["rollout undo"]]
+    },
+    {
+      "id": "p05",
+      "kind": "paraphrase",
+      "question": "How do you stop someone from being billed twice for the same purchase?",
+      "source": "sample-docs/architecture.md",
+      "evidence": "prevent duplicate charges",
+      "expected": [["idempotency"]]
+    },
+    {
+      "id": "p06",
+      "kind": "paraphrase",
+      "question": "If my server is down, will I lose notifications about payments?",
+      "source": "sample-docs/webhooks.md",
+      "evidence": "up to 8 times",
+      "expected": [["8 times", "eight times", "replay"]]
+    },
+    {
+      "id": "p07",
+      "kind": "paraphrase",
+      "question": "Can a user demand that you forget everything about them?",
+      "source": "sample-docs/data-retention.md",
+      "evidence": "ask for their data",
+      "expected": [["30 days"]]
+    },
+    {
+      "id": "p08",
+      "kind": "paraphrase",
+      "question": "Do I get my money back in full, commissions included, when I return a payment to a buyer?",
+      "source": "sample-docs/billing.md",
+      "evidence": "the fixed fee per transaction is not",
+      "expected": [["fixed fee"]]
+    },
+    {
+      "id": "p09",
+      "kind": "paraphrase",
+      "question": "How quickly must we tell the public when nobody can check out?",
+      "source": "sample-docs/incident-runbook.md",
+      "evidence": "within 15 minutes",
+      "expected": [["15 minutes"]]
+    },
+    {
+      "id": "p10",
+      "kind": "paraphrase",
+      "question": "How are different customers' records kept separate in the database?",
+      "source": "sample-docs/architecture.md",
+      "evidence": "row-level security",
+      "expected": [["row-level security"]]
+    },
+    {
+      "id": "k01",
+      "kind": "exact-term",
+      "question": "What does PAY-4012 mean?",
+      "source": "sample-docs/error-codes.md",
+      "evidence": "PAY-4012",
+      "expected": [["declined"]]
+    },
+    {
+      "id": "k02",
+      "kind": "exact-term",
+      "question": "How should I handle PAY-5020?",
+      "source": "sample-docs/error-codes.md",
+      "evidence": "PAY-5020",
+      "expected": [["status"]]
+    },
+    {
+      "id": "k03",
+      "kind": "exact-term",
+      "question": "PAY-4225",
+      "source": "sample-docs/error-codes.md",
+      "evidence": "PAY-4225",
+      "expected": [["50 cents", "minimum"]]
+    },
+    {
+      "id": "k04",
+      "kind": "exact-term",
+      "question": "What is the X-Acme-Signature header?",
+      "source": "sample-docs/webhooks.md",
+      "evidence": "X-Acme-Signature",
+      "expected": [["HMAC"]]
+    },
+    {
+      "id": "k05",
+      "kind": "exact-term",
+      "question": "When should I turn on queue_payments?",
+      "source": "sample-docs/incident-runbook.md",
+      "evidence": "queue_payments",
+      "expected": [["Stripe"]]
+    },
+    {
+      "id": "k06",
+      "kind": "exact-term",
+      "question": "Which keys start with ak_test_?",
+      "source": "sample-docs/security.md",
+      "evidence": "ak_test_",
+      "expected": [["sandbox"]]
+    },
+    {
+      "id": "k07",
+      "kind": "exact-term",
+      "question": "What does dispute.opened tell me?",
+      "source": "sample-docs/webhooks.md",
+      "evidence": "dispute.opened",
+      "expected": [["contested", "dispute"]]
+    },
+    {
+      "id": "k08",
+      "kind": "exact-term",
+      "question": "What is the normal payment_latency_p95?",
+      "source": "sample-docs/incident-runbook.md",
+      "evidence": "payment_latency_p95",
+      "expected": [["800"]]
+    },
+    {
+      "id": "k09",
+      "kind": "exact-term",
+      "question": "What is JWT_SECRET for?",
+      "source": "sample-docs/deployment.md",
+      "evidence": "JWT_SECRET",
+      "expected": [["sign", "token"]]
+    },
+    {
+      "id": "k10",
+      "kind": "exact-term",
+      "question": "What does X-RateLimit-Reset contain?",
+      "source": "sample-docs/api-reference.md",
+      "evidence": "X-RateLimit-Reset",
+      "expected": [["timestamp"]]
+    },
+    { "id": "u01", "kind": "unanswerable", "question": "Who founded Acme Pay?" },
+    { "id": "u02", "kind": "unanswerable", "question": "Does Acme Pay accept cryptocurrency?" },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "question": "What is the phone number of the support team?"
+    },
+    { "id": "u04", "kind": "unanswerable", "question": "How do I install the Python SDK?" },
+    { "id": "u05", "kind": "unanswerable", "question": "What is the capital of Australia?" }
+  ]
+}
