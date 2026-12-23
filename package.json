@@ -1,53 +1,72 @@
 {
   "name": "rag-nodejs-template",
-  "version": "1.0.0",
-  "description": "RAG pipeline with Node.js, TypeScript, PostgreSQL, and pgvector",
-  "main": "dist/server.js",
+  "version": "2.0.0",
+  "description": "RAG in TypeScript: hybrid search on PostgreSQL + pgvector, checked citations, evals and an MCP server",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "ingest": "tsx src/cli/ingest.ts",
     "query": "tsx src/cli/query.ts",
+    "mcp": "tsx src/mcp/stdio.ts",
+    "db:migrate": "tsx src/cli/migrate.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit",
-    "db:migrate": "tsx src/db/migrate.ts"
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc",
+    "eval": "tsx evals/golden.ts",
+    "eval:scifact": "tsx evals/scifact.ts"
   },
   "keywords": [
     "rag",
-    "retrieval-augmented-generation",
+    "hybrid-search",
     "pgvector",
+    "postgresql",
+    "mcp",
+    "llm",
+    "evaluation",
     "embeddings",
-    "typescript",
-    "nodejs",
-    "openai",
-    "vector-search"
+    "typescript"
   ],
-  "author": "",
+  "author": "Thiago Gomes (https://www.linkedin.com/in/thiago-5g)",
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "dependencies": {
-    "commander": "^12.1.0",
-    "express": "^4.21.0",
-    "openai": "^4.73.0",
-    "pdf-parse": "^1.1.1",
-    "pg": "^8.13.0",
-    "pgvector": "^0.2.0",
-    "zod": "^3.23.0"
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "commander": "^15.1.0",
+    "express": "^5.3.0",
+    "openai": "^7.80.0",
+    "pg": "^8.23.1",
+    "pgvector": "^0.3.1",
+    "pino": "^10.4.0",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.9.0",
-    "@types/pg": "^8.11.0",
-    "eslint": "^9.8.0",
-    "prettier": "^3.3.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
-  }
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-pgvector": "0.2.0",
+    "@eslint/js": "^10.0.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Thiago5g/rag-nodejs-template.git"
+  },
+  "private": true
 }

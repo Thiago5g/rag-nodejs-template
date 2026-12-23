@@ -1,64 +1,45 @@
-import { Command } from 'commander';
-import { loadConfig } from '../config.js';
-import { createPool } from '../db/connection.js';
-import { VectorStore } from '../store/vector-store.js';
-import { OpenAIEmbeddings } from '../embeddings/provider.js';
-import { Retriever } from '../retrieval/retriever.js';
-import { QueryChain } from '../retrieval/query-chain.js';
+import { Command, InvalidArgumentError, Option } from 'commander';
+import { startRuntime } from '../runtime.js';
 
-const program = new Command();
+const positiveInteger = (value: string): number => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) throw new InvalidArgumentError('Must be a positive integer.');
+  return n;
+};
 
-program
+const program = new Command()
   .name('query')
-  .description('Query the RAG pipeline')
-  .argument('<question>', 'The question to ask')
-  .option('--top-k <n>', 'Number of chunks to retrieve', '4')
-  .option('--sources', 'Show source documents', false)
-  .parse(process.argv);
+  .description('Ask the knowledge base a question')
+  .argument('<question>')
+  .option('-k, --top-k <n>', 'passages to retrieve', positiveInteger)
+  .addOption(new Option('-m, --mode <mode>', 'search mode').choices(['hybrid', 'vector', 'text']))
+  .option('--sources', 'show every retrieved passage and its rank in each search')
+  .parse();
 
-const question = program.args[0];
-const opts = program.opts();
+const { sources, ...options } = program.opts();
+const runtime = await startRuntime({ logLevel: 'warn' });
+try {
+  const result = await runtime.rag.ask(program.args[0], options);
+  console.log(`\n${result.answer}\n`);
 
-if (!question) {
-  console.error('Error: provide a question as argument');
-  process.exit(1);
-}
+  for (const { number, source } of result.citations) console.log(`[${number}] ${source}`);
 
-const config = loadConfig();
-const pool = createPool(config.databaseUrl);
-const store = new VectorStore(pool);
-const embeddings = new OpenAIEmbeddings({
-  apiKey: config.openaiApiKey,
-  model: config.embeddingModel,
-});
-const retriever = new Retriever(embeddings, store, parseInt(opts.topK, 10));
-const queryChain = new QueryChain({
-  openaiApiKey: config.openaiApiKey,
-  model: config.llmModel,
-  retriever,
-});
-
-async function main() {
-  await store.initialize();
-
-  console.log(`\n🔍 Question: ${question}\n`);
-
-  const result = await queryChain.query(question);
-
-  console.log(`💡 Answer:\n${result.answer}\n`);
-
-  if (opts.sources && result.sources.length > 0) {
-    console.log('📚 Sources:');
-    for (const source of result.sources) {
-      console.log(`   [${source.score.toFixed(3)}] ${source.source}`);
-      console.log(`       "${source.content}"\n`);
+  if (sources) {
+    console.log('\nRetrieved:');
+    for (const [i, r] of result.retrieved.entries()) {
+      console.log(
+        `  ${i + 1}. ${r.source} (vector #${r.vectorRank ?? '-'}, text #${r.textRank ?? '-'})`,
+      );
+      console.log(`     ${r.content.slice(0, 100).replaceAll('\n', ' ')}...`);
     }
   }
 
-  await pool.end();
+  const { model, inputTokens, outputTokens, estimatedCostUsd, latencyMs } = result.usage;
+  const cost = estimatedCostUsd === null ? 'unknown' : `$${estimatedCostUsd.toFixed(6)}`;
+  console.log(
+    `\n${model ?? 'no model call'} | ${inputTokens} in + ${outputTokens} out tokens | cost ${cost} | ` +
+      `${latencyMs.total} ms (search ${latencyMs.embedding + latencyMs.search}, generation ${latencyMs.generation})`,
+  );
+} finally {
+  await runtime.close();
 }
-
-main().catch((err) => {
-  console.error('❌ Query failed:', err);
-  process.exit(1);
-});

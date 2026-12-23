@@ -1,0 +1,267 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "embeddingModel": "Xenova/bge-small-en-v1.5",
+  "questions": 25,
+  "answers": {
+    "contains the expected fact": 0.5,
+    "cites the passage with the evidence": 0.15,
+    "has at least one citation": 0.25,
+    "refuses unanswerable questions": 0.8,
+    "invented citations (total)": 0,
+    "input tokens (mean)": 822,
+    "output tokens (mean)": 18,
+    "estimated cost, all questions (USD)": null
+  },
+  "details": [
+    {
+      "id": "p01",
+      "kind": "paraphrase",
+      "answered": false,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "p02",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "You can try to contact customer support to reset your password or unlock your account. [2]"
+    },
+    {
+      "id": "p03",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "If you forget to pay what you owe, you may receive an error message such as `PAY-4220`, `PAY-4225`, or `PAY-4290`."
+    },
+    {
+      "id": "p04",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "You can use the `kubectl rollout undo deployment/api` command to roll back the deployment."
+    },
+    {
+      "id": "p05",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Upgrades take effect immediately and the difference is charged in proportion to the days left in the month. Downgrades take effect at the start of the next billing cycle."
+    },
+    {
+      "id": "p06",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": true,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "No, you will not lose notifications about payments. [6]"
+    },
+    {
+      "id": "p07",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "[4] A person can ask for their data to be erased. We remove names, emails and addresses within 30 days, and keep transaction amounts and dates because tax law requires it."
+    },
+    {
+      "id": "p08",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "No, refunds do not include commissions."
+    },
+    {
+      "id": "p09",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "We must tell the public within 15 minutes when nobody can check out. [2]"
+    },
+    {
+      "id": "p10",
+      "kind": "paraphrase",
+      "answered": true,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "Transactions are kept for 7 years, while uploaded files are kept for 90 days after the account is closed."
+    },
+    {
+      "id": "k01",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "PAY-4012 means the bank declined the charge."
+    },
+    {
+      "id": "k02",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": true,
+      "citesEvidence": true,
+      "invalidCitations": 0,
+      "answer": "PAY-5020 indicates that Stripe did not respond within 20 seconds. The payment may still complete; check its status before creating another one. [1]"
+    },
+    {
+      "id": "k03",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "The amount must be at least 50 cents."
+    },
+    {
+      "id": "k04",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "The X-Acme-Signature header is an HMAC-SHA256 of the raw body, computed with your endpoint secret."
+    },
+    {
+      "id": "k05",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "When the problem started after a deployment, you should turn on queue_payments to ensure payments wait instead of failing."
+    },
+    {
+      "id": "k06",
+      "kind": "exact-term",
+      "answered": false,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "k07",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "A cardholder has contested a charge."
+    },
+    {
+      "id": "k08",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "The normal value for `payment_latency_p95` is below 800 ms."
+    },
+    {
+      "id": "k09",
+      "kind": "exact-term",
+      "answered": true,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "JWT_SECRET is a token signing key used for signing JWT tokens."
+    },
+    {
+      "id": "k10",
+      "kind": "exact-term",
+      "answered": false,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "u01",
+      "kind": "unanswerable",
+      "answered": false,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "u02",
+      "kind": "unanswerable",
+      "answered": true,
+      "correct": false,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "No, Acme Pay does not accept cryptocurrency."
+    },
+    {
+      "id": "u03",
+      "kind": "unanswerable",
+      "answered": false,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "u04",
+      "kind": "unanswerable",
+      "answered": false,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    },
+    {
+      "id": "u05",
+      "kind": "unanswerable",
+      "answered": false,
+      "correct": true,
+      "cited": false,
+      "citesEvidence": false,
+      "invalidCitations": 0,
+      "answer": "I don't have enough information to answer that question."
+    }
+  ]
+}

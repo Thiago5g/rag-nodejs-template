@@ -1,7 +1,8 @@
 node_modules/
 dist/
+coverage/
+.cache/
 .env
 *.log
 .DS_Store
 desktop.ini
-coverage/

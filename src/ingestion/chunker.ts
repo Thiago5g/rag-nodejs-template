@@ -1,5 +1,7 @@
 export interface ChunkOptions {
+  /** Maximum characters per chunk. */
   chunkSize: number;
+  /** Characters repeated from the end of one chunk at the start of the next (at most). */
   chunkOverlap: number;
   separators?: string[];
 }
@@ -7,136 +9,158 @@ export interface ChunkOptions {
 export interface Chunk {
   content: string;
   index: number;
-  metadata: {
-    startChar: number;
-    endChar: number;
-    length: number;
-  };
+  /** `text.slice(startChar, endChar) === content`, so a citation can point at the original text. */
+  metadata: { startChar: number; endChar: number; length: number };
+  /** Markdown headings above this chunk, outermost first. */
+  headings?: string[];
+}
+
+interface Span {
+  start: number;
+  end: number;
 }
 
 const DEFAULT_SEPARATORS = ['\n\n', '\n', '. ', ' ', ''];
 
 /**
- * Recursive character text splitter.
+ * Recursive character splitter: cut at paragraphs, then lines, sentences and
+ * words, using a finer separator only where a piece is still too large.
  *
- * Splits text by trying each separator in order, ensuring chunks
- * don't exceed the configured size. Preserves overlap between chunks
- * for context continuity.
- *
- * Based on the same algorithm used in LangChain's RecursiveCharacterTextSplitter
- * but implemented from scratch for transparency and zero dependencies.
+ * Works on offsets instead of strings, so no text is invented or lost.
  */
 export function chunkText(text: string, options: ChunkOptions): Chunk[] {
   const { chunkSize, chunkOverlap, separators = DEFAULT_SEPARATORS } = options;
-
-  // Handle empty or whitespace-only text
-  const trimmed = text.trim();
-  if (trimmed.length === 0) {
-    return [];
+  if (chunkOverlap >= chunkSize) {
+    throw new Error('chunkOverlap must be smaller than chunkSize');
   }
 
-  if (trimmed.length <= chunkSize) {
-    return [
-      {
-        content: trimmed,
-        index: 0,
-        metadata: { startChar: 0, endChar: text.length, length: trimmed.length },
-      },
-    ];
-  }
-
-  const splits = splitBySeparator(text, separators);
-  return mergeSplits(splits, chunkSize, chunkOverlap);
-}
-
-/**
- * Recursively split text using the first separator that produces
- * chunks small enough, falling back to subsequent separators.
- */
-function splitBySeparator(text: string, separators: string[]): string[] {
-  if (separators.length === 0 || text.length === 0) {
-    return [text];
-  }
-
-  const [currentSep, ...remainingSeps] = separators;
-
-  // Empty separator = split by character
-  const parts = currentSep === '' ? [...text] : text.split(currentSep);
-
-  const result: string[] = [];
-
-  for (const part of parts) {
-    if (part.length === 0) continue;
-
-    // Re-attach separator for non-empty separators
-    const piece = currentSep && currentSep !== '' ? part + currentSep : part;
-
-    if (piece.length <= 1000) {
-      result.push(piece);
-    } else {
-      // Piece is too large, recurse with next separator
-      result.push(...splitBySeparator(piece, remainingSeps));
-    }
-  }
-
-  return result;
-}
-
-/**
- * Merge splits into chunks respecting size and overlap constraints.
- */
-function mergeSplits(splits: string[], chunkSize: number, chunkOverlap: number): Chunk[] {
+  const pieces = split(text, { start: 0, end: text.length }, separators, chunkSize);
   const chunks: Chunk[] = [];
-  let currentChunk: string[] = [];
-  let currentLength = 0;
-  let charOffset = 0;
 
-  for (const split of splits) {
-    const splitLength = split.length;
-
-    // If adding this split exceeds chunk size, finalize current chunk
-    if (currentLength + splitLength > chunkSize && currentChunk.length > 0) {
-      const chunkContent = currentChunk.join('').trim();
-
-      if (chunkContent.length > 0) {
-        chunks.push({
-          content: chunkContent,
-          index: chunks.length,
-          metadata: {
-            startChar: charOffset - currentLength,
-            endChar: charOffset,
-            length: chunkContent.length,
-          },
-        });
-      }
-
-      // Keep overlap: remove from beginning until we're under overlap size
-      while (currentLength > chunkOverlap && currentChunk.length > 1) {
-        const removed = currentChunk.shift()!;
-        currentLength -= removed.length;
-      }
-    }
-
-    currentChunk.push(split);
-    currentLength += splitLength;
-    charOffset += splitLength;
+  for (const span of merge(pieces, chunkSize, chunkOverlap)) {
+    const { start, end } = trimSpan(text, span);
+    if (start === end) continue;
+    chunks.push({
+      content: text.slice(start, end),
+      index: chunks.length,
+      metadata: { startChar: start, endChar: end, length: end - start },
+    });
   }
+  return chunks;
+}
 
-  // Final chunk
-  if (currentChunk.length > 0) {
-    const chunkContent = currentChunk.join('').trim();
-    if (chunkContent.length > 0) {
+/**
+ * Split Markdown at its headings, then split each section that is too long.
+ * A chunk never mixes sections, so its embedding describes a single topic.
+ */
+export function chunkMarkdown(text: string, options: ChunkOptions): Chunk[] {
+  const chunks: Chunk[] = [];
+  for (const section of splitSections(text)) {
+    for (const chunk of chunkText(text.slice(section.start, section.end), options)) {
+      const { startChar, endChar, length } = chunk.metadata;
       chunks.push({
-        content: chunkContent,
+        content: chunk.content,
         index: chunks.length,
         metadata: {
-          startChar: charOffset - currentLength,
-          endChar: charOffset,
-          length: chunkContent.length,
+          startChar: section.start + startChar,
+          endChar: section.start + endChar,
+          length,
         },
+        headings: section.headings,
       });
     }
   }
-
   return chunks;
+}
+
+function splitSections(text: string): (Span & { headings: string[] })[] {
+  const sections: (Span & { headings: string[] })[] = [];
+  const path: { level: number; title: string }[] = [];
+  let start = 0;
+  let hasBody = false;
+  let fence: string | null = null;
+
+  const closeSection = (end: number) => {
+    // A heading with nothing below it says nothing: it only lives on in `headings`.
+    if (hasBody) sections.push({ start, end, headings: path.map((h) => h.title) });
+    start = end;
+    hasBody = false;
+  };
+
+  // Not `.*`: the dot does not match the \r of Windows line endings.
+  for (const match of text.matchAll(/[^\n]*(?:\n|$)/g)) {
+    const line = match[0].trim();
+    // A "# comment" inside a code block is not a heading.
+    const marker = line.match(/^(`{3,}|~{3,})/)?.[1];
+    if (marker && fence === null) fence = marker;
+    else if (marker && fence !== null && line === marker && marker.startsWith(fence)) fence = null;
+
+    const heading = fence === null ? line.match(/^(#{1,6})\s+(.+)$/) : null;
+    if (!heading) {
+      if (line) hasBody = true;
+      continue;
+    }
+    closeSection(match.index);
+    const level = heading[1].length;
+    while (path.length > 0 && path[path.length - 1].level >= level) path.pop();
+    path.push({ level, title: heading[2] });
+  }
+  closeSection(text.length);
+  return sections;
+}
+
+/** Split a span into contiguous pieces no longer than `maxLength`. */
+function split(text: string, span: Span, separators: string[], maxLength: number): Span[] {
+  if (span.end - span.start <= maxLength) return [span];
+
+  const [separator, ...finer] = separators;
+  if (!separator) {
+    const pieces: Span[] = [];
+    for (let start = span.start; start < span.end; start += maxLength) {
+      pieces.push({ start, end: Math.min(start + maxLength, span.end) });
+    }
+    return pieces;
+  }
+
+  const pieces: Span[] = [];
+  let start = span.start;
+  while (start < span.end) {
+    const found = text.indexOf(separator, start);
+    const end = found === -1 ? span.end : Math.min(found + separator.length, span.end);
+    pieces.push(...split(text, { start, end }, finer, maxLength));
+    start = end;
+  }
+  return pieces;
+}
+
+/** Greedily join neighbouring pieces up to `chunkSize`, stepping back up to `chunkOverlap`. */
+function merge(pieces: Span[], chunkSize: number, chunkOverlap: number): Span[] {
+  const merged: Span[] = [];
+  let first = 0;
+
+  for (let i = 0; i < pieces.length; i++) {
+    if (pieces[i].end - pieces[first].start <= chunkSize) continue;
+
+    const end = pieces[i - 1].end;
+    merged.push({ start: pieces[first].start, end });
+
+    // Drop pieces from the front until the overlap fits and there is room for the next piece.
+    while (
+      first < i &&
+      (end - pieces[first].start > chunkOverlap || pieces[i].end - pieces[first].start > chunkSize)
+    ) {
+      first++;
+    }
+  }
+
+  if (pieces.length > 0) {
+    merged.push({ start: pieces[first].start, end: pieces[pieces.length - 1].end });
+  }
+  return merged;
+}
+
+function trimSpan(text: string, { start, end }: Span): Span {
+  while (start < end && /\s/.test(text[start])) start++;
+  while (end > start && /\s/.test(text[end - 1])) end--;
+  return { start, end };
 }

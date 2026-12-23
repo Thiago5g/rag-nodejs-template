@@ -4,46 +4,56 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  typecheck:
+  check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 2s
+          --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm test
-
-  build:
-    runs-on: ubuntu-latest
-    needs: [typecheck, test]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
       - run: npm run build
+      - name: Tests on PGlite
+        run: npm test
+      - name: Tests on PostgreSQL
+        run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+      - uses: actions/cache@v6
+        with:
+          path: .cache/models
+          key: bge-small-en-v1.5
+      - name: Search quality gate
+        run: npm run eval -- --min-hit-rate 0.7
 
-  docker:
+  compose:
     runs-on: ubuntu-latest
-    needs: [build]
     steps:
-      - uses: actions/checkout@v4
-      - run: docker build -t rag-nodejs-template .
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait
+      - name: Ingest the sample documents and ask a question
+        run: |
+          curl -sf -X POST localhost:3000/ingest -H 'content-type: application/json' -d '{}'
+          curl -sf -X POST localhost:3000/query -H 'content-type: application/json' \
+            -d '{"question": "What does PAY-4012 mean?"}' | tee answer.json
+          grep -q '"answered":true' answer.json
+      - if: failure()
+        run: docker compose logs

@@ -1,8 +1,10 @@
 # System Architecture
 
+Acme Pay is a fictional payments platform. These documents exist to demonstrate and evaluate this repository.
+
 ## Overview
 
-The platform follows a microservices architecture deployed on Kubernetes. Each service is independently deployable and communicates through asynchronous message queues.
+The platform follows a microservices architecture deployed on Kubernetes (Amazon EKS). Each service is independently deployable and communicates through asynchronous message queues.
 
 ## Core Services
 
@@ -20,7 +22,7 @@ Sends emails, push notifications, and SMS. Uses a priority queue to ensure criti
 
 ## Infrastructure
 
-All services run on AWS ECS with auto-scaling based on CPU and memory metrics. PostgreSQL is hosted on RDS with read replicas for query-heavy workloads.
+Pods scale automatically based on CPU and memory metrics. PostgreSQL is hosted on RDS with read replicas for query-heavy workloads.
 
 ## Monitoring
 
